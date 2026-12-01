@@ -76,8 +76,8 @@
       border-radius: 26px;
       background: var(--card);
       display: grid;
-      grid-template-columns: 36% 64%;
-      min-height: 164px;
+      grid-template-columns: 40% 60%;
+      min-height: 184px;
       overflow: hidden;
     }
 
@@ -106,10 +106,10 @@
 
     .girl-stage img.scout-girl {
       width: 100%;
-      height: 148px;
+      height: 176px;
       object-fit: contain;
       object-position: bottom center;
-      transform: scale(1.22);
+      transform: scale(1.3);
       transform-origin: bottom center;
       pointer-events: none;
       user-select: none;
@@ -850,7 +850,7 @@
       <div class="girl-stage" id="girlStage">
         <span class="brand-tag" id="themeToggle" style="cursor:pointer;" title="Auto Day/Night (tap to toggle)">pumposter</span>
         <img class="scout-girl" src="/assets/girl.png" alt="pumposter scout" />
-        <svg class="duel-stage" viewBox="0 0 165 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="duel-stage" viewBox="8 28 149 114" preserveAspectRatio="xMidYMax meet" fill="none" xmlns="http://www.w3.org/2000/svg">
           <!-- Anime Speed Lines -->
           <g id="speedLines" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round">
             <line x1="8" y1="36" x2="48" y2="36"/>
@@ -1080,9 +1080,9 @@
   </script>
 
   <script type="module">
-    import { findCommonWallets } from "/lib/engine.js?v=7";
-    import { computeExactWalletPnl } from "/lib/pnl.js?v=7";
-    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=7";
+    import { findCommonWallets } from "/lib/engine.js?v=8";
+    import { computeExactWalletPnl } from "/lib/pnl.js?v=8";
+    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=8";
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").then((reg) => reg.update()).catch(() => {});

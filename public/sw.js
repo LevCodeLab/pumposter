@@ -1,4 +1,4 @@
-const CACHE_NAME = "pumposter-v7";
+const CACHE_NAME = "pumposter-v8";
 const STATIC_ASSETS = [
   "/manifest.webmanifest",
   "/assets/girl.png",
