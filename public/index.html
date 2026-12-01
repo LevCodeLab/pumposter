@@ -1254,6 +1254,14 @@
       return "<0.01";
     }
 
+    function getGmgnChain(chainKey) {
+      if (chainKey === "bsc") return "bsc";
+      if (chainKey === "robinhood") return "robinhood";
+      if (chainKey === "base") return "base";
+      if (chainKey === "arbitrum") return "arb";
+      return "eth";
+    }
+
     function getTxExplorerBase(chainKey) {
       if (chainKey === "bsc") return "https://bscscan.com/tx/";
       if (chainKey === "robinhood") return "https://robinhoodchain.blockscout.com/tx/";
@@ -1331,6 +1339,7 @@
       const headBlock = lastResult.chain.headBlock;
       const blockSec = lastResult.chain.avgBlockTimeSec || 0.75;
       const expUrl = getExplorerBase(lastResult.chain.key) + wallet.address;
+      const gmgnWalletUrl = `https://gmgn.ai/${getGmgnChain(lastResult.chain.key)}/address/${wallet.address}`;
 
       let minFirstBlock = Infinity;
       let maxLastBlock = 0;
@@ -1469,7 +1478,8 @@
           </div>
           <div class="btn-group">
             <button type="button" class="btn-mono" id="copyWalletBtn">COPY</button>
-            <a class="btn-mono" style="text-decoration:none" href="${expUrl}" target="_blank" rel="noopener">↗</a>
+            <a class="btn-mono" style="text-decoration:none" href="${gmgnWalletUrl}" target="_blank" rel="noopener">GMGN ↗</a>
+            <a class="btn-mono" style="text-decoration:none" href="${expUrl}" target="_blank" rel="noopener">TX ↗</a>
           </div>
         </div>
 
@@ -1675,18 +1685,22 @@
 
       document.getElementById("bottomPanel").classList.add("visible");
       document.getElementById("contractChips").innerHTML = data.contracts
-        .map(
-          (c) => `
+        .map((c) => {
+          const gmgnTok = `https://gmgn.ai/${getGmgnChain(data.chain.key)}/token/${c.address}`;
+          return `
           <div class="contract-card">
             <div style="display:flex;justify-content:space-between;font-weight:700;">
               <span>${c.symbol || "TOKEN"}</span>
               <span class="mono">${c.priceUsd ? "$" + c.priceUsd : ""}</span>
             </div>
-            <div class="mono" style="font-size:10px;color:var(--ink-soft);">${shortAddr(c.address)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="mono" style="font-size:10px;color:var(--ink-soft);">${shortAddr(c.address)}</span>
+              <a href="${gmgnTok}" target="_blank" rel="noopener" class="mono" style="font-size:9px;color:var(--ink);text-decoration:none;font-weight:700;">GMGN ↗</a>
+            </div>
             <div style="font-size:10.5px;color:var(--ink-soft);">Liq $${Math.round(c.liquidityUsd || 0).toLocaleString()}</div>
           </div>
-        `
-        )
+        `;
+        })
         .join("");
 
       document.getElementById("moreCoinsList").style.display = "none";
@@ -1874,7 +1888,10 @@
                       <div class="mono" style="font-size:9px;color:var(--ink-soft);">${c.commonWalletsCount}/${c.checkedWalletsCount} wallets · MC ${mc} · ${px}</div>
                     </div>
                   </div>
-                  <button type="button" class="btn-mono copy-coin-btn" data-coin="${c.address}" style="height:22px;padding:0 7px;font-size:9px;">COPY</button>
+                  <div class="btn-group">
+                    <a href="https://gmgn.ai/${getGmgnChain(lastResult.chain.key)}/token/${c.address}" target="_blank" rel="noopener" class="btn-mono" style="height:22px;padding:0 6px;font-size:9px;text-decoration:none;">GMGN ↗</a>
+                    <button type="button" class="btn-mono copy-coin-btn" data-coin="${c.address}" style="height:22px;padding:0 7px;font-size:9px;">COPY</button>
+                  </div>
                 </div>
               `;
             })

@@ -1,38 +1,58 @@
 # pumposter
 
-find common wallets across 2 or more meme coins on bsc (bnb chain) and robinhood chain, even if they already sold everything and left.
+find common wallets across 2 or more meme coins on bsc (bnb chain) and robinhood chain, even if they already sold everything and exited.
 
 live app: [https://pumposter.pages.dev](https://pumposter.pages.dev)
 
 ---
 
-## what it does
-
-you paste 2 to 4 smart contract addresses. pumposter figures out which chain they live on, checks the contracts on chain, and finds every real wallet that traded all of them.
-
-* **finds exited wallets too**: catches traders who already sold 100% of their bag
-* **real net pnl & mcap**: tap any wallet to see entry time, exit time, hold time, exact net pnl, and every buy/sell tx with market cap at that block
-* **find more common coins**: one tap shows other coins those same wallets also bought
-* **zero api keys needed ($0)**: runs right from your browser using public rpcs so it avoids server rate limits
-* **auto day and night theme**: switches between light paper mode and dark mode based on your local clock, and the little witch fights a rival with magic while scanning
-* **installable pwa**: works cleanly on iphone, android, and desktop
-
----
-
 ## screenshots
 
-| wallet card (day) | net pnl & txns with mcap (night) |
+| home & inputs (day mode) | scan results (day mode) |
+| :---: | :---: |
+| ![pumposter day mode home](screenshots/top_day_mode.png) | ![pumposter scan results day mode](screenshots/scan_results_day.png) |
+
+| wallet card (day) | net pnl, mcap & txns (night) |
 | :---: | :---: |
 | ![wallet card day](screenshots/wallet_card_day.jpg) | ![net pnl and txns night](screenshots/pnl_txns_night.jpg) |
 
 ---
 
-## how it stays fast for $0
+## detailed breakdown
 
-* **smallest coin first**: scans the smaller or newer token first, then uses its wallet list to filter the next token on the rpc node side
-* **skips dead history**: checks pair creation time so it does not scan millions of empty blocks before the coin even launched
-* **lazy receipt math**: only fetches transaction receipts for the one wallet you tap, not all 1000 wallets at once
-* **10 token batch trick**: when looking for other common coins on bsc, packs 10 token addresses into one `eth_getLogs` call instead of 10 separate requests
+### 1. common wallet finder (including exited wallets)
+paste 2 to 4 smart contracts. pumposter detects the real chain (bsc, robinhood chain, base, ethereum, arbitrum), checks contract bytecode on chain, and intersects every real `EOA` wallet that traded all of them. routers, pools, and smart contract bots are filtered out automatically.
+
+### 2. early entry mcap filter (`ALL | <50K | <100K | <500K`)
+filter out late high market cap buyers. when you pick `<50K`, `<100K`, or `<500K`, pumposter checks each wallet's earliest buy receipt on every coin and keeps only wallets that entered all coins below that market cap.
+
+### 3. side by side `TABLE` view
+switch between `LIST` and `TABLE` to compare coins side by side on mobile. the wallet column stays pinned on the left while each coin column shows entry market cap, transfer counts, and holding or exited status.
+
+### 4. exact net pnl, hold time & tx feed
+tap any wallet in `all address` or the table to load its exact on chain stats:
+* **enter time & exit time** from real block timestamps
+* **hold time** across the position
+* **net pnl (`$` and `%`)** computed from paired stablecoins (`USDT`, `USDC`, `BUSD`, `USD1`) and wrapped native (`WBNB`, `WETH`, or native `tx.value`) inside each transaction receipt
+* **fee slice detection**: tiny tax or referral cuts are tagged as `FEE` instead of being counted as full buys
+* **tx feed**: every `BUY`, `SELL`, `FEE`, or `XFER` with total `$`, market cap at that block, age, and direct links to `GMGN` and block explorers
+
+### 5. find more common coin
+one tap checks what other low cap coins those same common wallets also bought:
+* **bsc**: pulls active low cap pools from geckoterminal and packs 10 token addresses per `eth_getLogs` call
+* **robinhood chain**: scans all tokens on chain with wildcard `topic` filtering
+
+### 6. auto day & night mode + witch duel pwa
+switches between paper white (day) and dark obsidian (night) based on your local clock, and plays a monochrome magic duel animation while scanning. tap `pumposter` in the top left anytime to toggle day and night manually.
+
+---
+
+## how it runs fast for $0
+
+* **browser direct mode**: all rpc and dex calls run straight from your own browser ip, avoiding shared server rate limits and api keys
+* **smallest coin first**: scans the newer or smaller token first, then filters the next token on the rpc node side with `topic` matching
+* **skip dead history**: estimates launch block from pair creation time so it never scans millions of empty blocks
+* **lazy receipt math**: only fetches receipts when you tap a wallet or an entry mcap filter
 * **session cache**: repeat searches in the same session finish in under a millisecond
 
 ---
