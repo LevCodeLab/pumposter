@@ -1,0 +1,14 @@
+{
+  "name": "common-wallet-api",
+  "version": "1.0.0",
+  "description": "High-speed multi-chain common-wallet intersection API for BSC, Robinhood Chain, and EVM tokens (including exited holders).",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/live_test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
