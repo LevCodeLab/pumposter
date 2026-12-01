@@ -177,10 +177,19 @@ export async function findMoreCommonCoins({
       geckoMeta = await enrichFromDexScreener(discoveredAddrs, chain.dexscreenerId);
     }
   } else {
-    // BSC & other EVMs: 2 GeckoTerminal calls -> 30 active tokens -> chunk into 10 addresses per eth_getLogs!
+    // BSC & other EVMs: 2 GeckoTerminal calls -> prioritize low-cap (<$5M) meme coins first!
     apiCalls += 2;
     geckoMeta = await fetchCandidateCoinsGecko(chain.geckoSlug);
-    const candidateAddrs = [...geckoMeta.keys()].filter((a) => !excluded.has(a)).slice(0, 30);
+    const candidateAddrs = [...geckoMeta.values()]
+      .filter((c) => !excluded.has(c.address))
+      .sort((a, b) => {
+        const aLow = a.mcapUsd && a.mcapUsd <= 5_000_000 ? 0 : 1;
+        const bLow = b.mcapUsd && b.mcapUsd <= 5_000_000 ? 0 : 1;
+        if (aLow !== bLow) return aLow - bLow;
+        return (b.liquidityUsd || 0) - (a.liquidityUsd || 0);
+      })
+      .map((c) => c.address)
+      .slice(0, 30);
 
     if (candidateAddrs.length) {
       const addrGroups = [];
@@ -258,7 +267,15 @@ export async function findMoreCommonCoins({
       };
     })
     .filter((c) => c.commonWalletsCount >= 1)
-    .sort((a, b) => b.commonWalletsCount - a.commonWalletsCount || b.liquidityUsd - a.liquidityUsd);
+    .sort((a, b) => {
+      if (b.commonWalletsCount !== a.commonWalletsCount) {
+        return b.commonWalletsCount - a.commonWalletsCount;
+      }
+      const aLow = a.mcapUsd && a.mcapUsd <= 10_000_000 ? 0 : 1;
+      const bLow = b.mcapUsd && b.mcapUsd <= 10_000_000 ? 0 : 1;
+      if (aLow !== bLow) return aLow - bLow;
+      return b.liquidityUsd - a.liquidityUsd;
+    });
 
   const out = { coins, rpcCalls, apiCalls };
   moreCoinsCache.set(cacheKey, out);

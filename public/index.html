@@ -1178,9 +1178,9 @@
   </script>
 
   <script type="module">
-    import { findCommonWallets } from "/lib/engine.js?v=9";
-    import { computeExactWalletPnl, computeEntryMcaps } from "/lib/pnl.js?v=9";
-    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=9";
+    import { findCommonWallets } from "/lib/engine.js?v=10";
+    import { computeExactWalletPnl, computeEntryMcaps } from "/lib/pnl.js?v=10";
+    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=10";
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").then((reg) => reg.update()).catch(() => {});
@@ -1602,7 +1602,23 @@
       const filtered = getFilteredWallets();
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state"><strong>0 wallets match</strong><span>Try widening the MCap or status filter.</span></div>`;
+        let hint = "Try widening the MCap or status filter.";
+        if (maxEntryMcap > 0 && entryMcapMap) {
+          const mins = lastResult.contracts
+            .map((c) => {
+              let minMc = Infinity;
+              for (const info of entryMcapMap.values()) {
+                const mc = info.perCoin?.[c.address]?.entryMcapUsd;
+                if (mc > 0 && mc < minMc) minMc = mc;
+              }
+              return Number.isFinite(minMc) ? `${c.symbol || "TKN"} ${fmtUsd(minMc)}` : null;
+            })
+            .filter(Boolean);
+          if (mins.length) {
+            hint = `Lowest entry MC: ${mins.join(" · ")}`;
+          }
+        }
+        listEl.innerHTML = `<div class="empty-state"><strong>0 wallets match</strong><span>${hint}</span></div>`;
         renderSideTable([]);
         renderWalletInspector(null);
         return;
