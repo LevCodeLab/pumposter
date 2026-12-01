@@ -32,6 +32,8 @@ function mergeLogsIntoWalletMap(targetMap, logs, pairSet) {
           boughtFromPair: false,
           firstBlock: blockNumber,
           lastBlock: blockNumber,
+          firstInBlock: Infinity,
+          firstInTxHash: null,
           txHashes: new Set(),
         };
         targetMap.set(from, s);
@@ -54,12 +56,18 @@ function mergeLogsIntoWalletMap(targetMap, logs, pairSet) {
           boughtFromPair: false,
           firstBlock: blockNumber,
           lastBlock: blockNumber,
+          firstInBlock: blockNumber,
+          firstInTxHash: txHash || null,
           txHashes: new Set(),
         };
         targetMap.set(to, r);
       }
       r.receivedRaw += value;
       r.inCount += 1;
+      if (txHash && blockNumber <= r.firstInBlock) {
+        r.firstInBlock = blockNumber;
+        r.firstInTxHash = txHash;
+      }
       if (txHash && r.txHashes.size < 60) r.txHashes.add(txHash);
       if (pairSet.has(from)) r.boughtFromPair = true;
       if (blockNumber < r.firstBlock) r.firstBlock = blockNumber;
@@ -86,6 +94,7 @@ function buildWalletSummary(stat, decimals) {
     decimals: decimals ?? null,
     firstBlock: stat.firstBlock,
     lastBlock: stat.lastBlock,
+    firstInTxHash: stat.firstInTxHash || null,
     txHashes: stat.txHashes ? [...stat.txHashes] : [],
   };
 }

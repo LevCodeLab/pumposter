@@ -670,6 +670,90 @@
       font-size: 11.5px;
     }
 
+    .mcap-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mcap-pills {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .mcap-pills .btn-mono {
+      height: 24px;
+      padding: 0 7px;
+      font-size: 9.5px;
+      border-radius: 7px;
+    }
+
+    .side-table-wrap {
+      border: 1.75px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      overflow-x: auto;
+      max-height: 260px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .side-table-wrap.visible {
+      display: block;
+    }
+
+    .side-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .side-table th,
+    .side-table td {
+      padding: 6px 7px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .side-table th {
+      position: sticky;
+      top: 0;
+      background: var(--paper);
+      font-family: var(--font-art);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      z-index: 2;
+    }
+
+    .side-table .sticky-col {
+      position: sticky;
+      left: 0;
+      background: var(--card);
+      z-index: 1;
+      border-right: 1px solid var(--line);
+    }
+
+    .side-table th.sticky-col {
+      background: var(--paper);
+      z-index: 3;
+    }
+
+    .side-table tr.selected td {
+      background: var(--ink);
+      color: var(--ink-inv);
+    }
+
+    .side-table tr {
+      cursor: pointer;
+    }
+
     .more-coins-box {
       border: 1.75px solid var(--border);
       border-radius: 14px;
@@ -1030,6 +1114,20 @@
     <!-- BOTTOM FORENSICS (Reveals on scan) -->
     <section class="bottom-panel" id="bottomPanel">
       <div class="contract-chips" id="contractChips"></div>
+      <div class="mcap-bar">
+        <div class="mcap-pills">
+          <span style="font-size:10px;font-weight:700;color:var(--ink-soft);">ENTRY MC:</span>
+          <button type="button" class="btn-mono active" data-mc="0">ALL</button>
+          <button type="button" class="btn-mono" data-mc="50000">&lt;50K</button>
+          <button type="button" class="btn-mono" data-mc="100000">&lt;100K</button>
+          <button type="button" class="btn-mono" data-mc="500000">&lt;500K</button>
+        </div>
+        <div class="mcap-pills">
+          <button type="button" class="btn-mono active" data-view="list">LIST</button>
+          <button type="button" class="btn-mono" data-view="table">TABLE</button>
+        </div>
+      </div>
+      <div class="side-table-wrap" id="sideTableWrap"></div>
       <div class="more-coins-box" id="moreCoinsBox">
         <div class="more-coins-head">
           <div>
@@ -1080,9 +1178,9 @@
   </script>
 
   <script type="module">
-    import { findCommonWallets } from "/lib/engine.js?v=8";
-    import { computeExactWalletPnl } from "/lib/pnl.js?v=8";
-    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=8";
+    import { findCommonWallets } from "/lib/engine.js?v=9";
+    import { computeExactWalletPnl, computeEntryMcaps } from "/lib/pnl.js?v=9";
+    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=9";
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").then((reg) => reg.update()).catch(() => {});
@@ -1105,6 +1203,10 @@
 
     let selectedChain = "";
     let walletFilter = "all"; // all | holder | exited
+    let maxEntryMcap = 0; // 0 = all, or 50000 / 100000 / 500000
+    let viewMode = "list"; // list | table
+    let entryMcapMap = null;
+    let selectedAddr = null;
     let requireConfirmedTrade = false;
     let lastResult = null;
 
@@ -1423,27 +1525,99 @@
         });
     }
 
+    function getFilteredWallets() {
+      if (!lastResult) return [];
+      return lastResult.commonWallets.filter((w) => {
+        if (walletFilter === "exited" && w.statusAcrossAll !== "EXITED_ALL") return false;
+        if (walletFilter === "holder" && w.statusAcrossAll === "EXITED_ALL") return false;
+        if (maxEntryMcap > 0 && entryMcapMap) {
+          const info = entryMcapMap.get(w.address);
+          if (!info || !info.hasAllEntries || info.maxEntryMcap <= 0 || info.maxEntryMcap > maxEntryMcap) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function renderSideTable(filtered) {
+      const wrap = document.getElementById("sideTableWrap");
+      if (viewMode !== "table" || !lastResult) {
+        wrap.classList.remove("visible");
+        return;
+      }
+      wrap.classList.add("visible");
+      if (!filtered.length) {
+        wrap.innerHTML = `<div style="padding:12px;text-align:center;font-size:11px;color:var(--ink-soft);">No wallets match this filter.</div>`;
+        return;
+      }
+
+      const headers = lastResult.contracts
+        .map((c) => `<th>${c.symbol || shortAddr(c.address)}</th>`)
+        .join("");
+
+      const rows = filtered
+        .slice(0, 45)
+        .map((w) => {
+          const isSel = w.address === selectedAddr;
+          const cells = lastResult.contracts
+            .map((c) => {
+              const st = w.perContract[c.address];
+              if (!st) return `<td>—</td>`;
+              const mcHit = entryMcapMap?.get(w.address)?.perCoin?.[c.address];
+              const mcTxt = mcHit?.entryMcapUsd > 0 ? (mcHit.isFeeSlice ? "FEE" : fmtUsd(mcHit.entryMcapUsd)) : (entryMcapMap ? "—" : "...");
+              const stTag = st.currentlyHolding ? "HOLD" : st.exited ? "EXIT" : "SOLD";
+              return `<td><div style="font-weight:700;">${mcTxt}</div><div style="font-size:8.5px;opacity:0.75;">${st.inTransfers}/${st.outTransfers} · ${stTag}</div></td>`;
+            })
+            .join("");
+          const tag = w.statusAcrossAll === "EXITED_ALL" ? "EXIT" : "HOLD";
+          return `
+            <tr class="${isSel ? "selected" : ""}" data-addr="${w.address}">
+              <td class="sticky-col"><div style="font-weight:700;">${shortAddr(w.address)}</div><div style="font-size:8.5px;opacity:0.75;">${tag}</div></td>
+              ${cells}
+            </tr>
+          `;
+        })
+        .join("");
+
+      wrap.innerHTML = `
+        <table class="side-table">
+          <thead><tr><th class="sticky-col">WALLET</th>${headers}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      wrap.querySelectorAll("tbody tr").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          selectedAddr = tr.dataset.addr;
+          renderAddressList();
+        });
+      });
+    }
+
     function renderAddressList() {
       const listEl = document.getElementById("addressList");
       if (!lastResult) return;
 
-      const filtered = lastResult.commonWallets.filter((w) => {
-        if (walletFilter === "exited") return w.statusAcrossAll === "EXITED_ALL";
-        if (walletFilter === "holder") return w.statusAcrossAll !== "EXITED_ALL";
-        return true;
-      });
+      const filtered = getFilteredWallets();
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state"><strong>0 ${walletFilter} wallets</strong><span>Try switching filter above.</span></div>`;
+        listEl.innerHTML = `<div class="empty-state"><strong>0 wallets match</strong><span>Try widening the MCap or status filter.</span></div>`;
+        renderSideTable([]);
         renderWalletInspector(null);
         return;
       }
 
+      if (!selectedAddr || !filtered.some((x) => x.address === selectedAddr)) {
+        selectedAddr = filtered[0].address;
+      }
+
       listEl.innerHTML = filtered
-        .map((w, idx) => {
+        .map((w) => {
           const tag = w.statusAcrossAll === "EXITED_ALL" ? "EXITED" : "HOLDER";
+          const isSel = w.address === selectedAddr;
           return `
-            <button type="button" class="addr-item ${idx === 0 ? "selected" : ""}" data-addr="${w.address}">
+            <button type="button" class="addr-item ${isSel ? "selected" : ""}" data-addr="${w.address}">
               <span>${shortAddr(w.address)}</span>
               <span class="addr-tag">${tag}</span>
             </button>
@@ -1453,14 +1627,18 @@
 
       listEl.querySelectorAll(".addr-item").forEach((btn) => {
         btn.addEventListener("click", () => {
+          selectedAddr = btn.dataset.addr;
           listEl.querySelectorAll(".addr-item").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
-          const found = filtered.find((x) => x.address === btn.dataset.addr);
+          const found = filtered.find((x) => x.address === selectedAddr);
+          renderSideTable(filtered);
           renderWalletInspector(found);
         });
       });
 
-      renderWalletInspector(filtered[0]);
+      renderSideTable(filtered);
+      const activeWallet = filtered.find((x) => x.address === selectedAddr) || filtered[0];
+      renderWalletInspector(activeWallet);
     }
 
     function renderResult(data) {
@@ -1501,7 +1679,12 @@
       document.getElementById("findMoreCoinsBtn").textContent = "Find More Common Coin";
       document.getElementById("findMoreCoinsBtn").disabled = false;
 
+      entryMcapMap = null;
+      selectedAddr = null;
       renderAddressList();
+      if (maxEntryMcap > 0 || viewMode === "table") {
+        ensureEntryMcapsLoaded();
+      }
     }
 
     function getContractsFromInputs() {
@@ -1540,6 +1723,47 @@
       requireConfirmedTrade = !requireConfirmedTrade;
       tradesToggle.textContent = requireConfirmedTrade ? "ON" : "OFF";
       tradesToggle.classList.toggle("active", requireConfirmedTrade);
+    });
+
+    async function ensureEntryMcapsLoaded() {
+      if (!lastResult || entryMcapMap) return;
+      document.getElementById("statusText").textContent = "Checking entry MC...";
+      try {
+        entryMcapMap = await computeEntryMcaps({
+          chainKey: lastResult.chain.key,
+          wallets: lastResult.commonWallets,
+          contracts: lastResult.contracts,
+        });
+        document.getElementById("statusText").textContent = `${lastResult.chain.key.toUpperCase()} #${lastResult.chain.chainId}`;
+        renderAddressList();
+      } catch {
+        document.getElementById("statusText").textContent = "MC check partial";
+      }
+    }
+
+    document.querySelectorAll("[data-mc]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        document.querySelectorAll("[data-mc]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        maxEntryMcap = Number(btn.dataset.mc || 0);
+        if (maxEntryMcap > 0 && lastResult && !entryMcapMap) {
+          await ensureEntryMcapsLoaded();
+        } else {
+          renderAddressList();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        viewMode = btn.dataset.view || "list";
+        renderAddressList();
+        if (viewMode === "table" && lastResult && !entryMcapMap) {
+          await ensureEntryMcapsLoaded();
+        }
+      });
     });
 
     document.querySelectorAll("[data-wfilter]").forEach((btn) => {
