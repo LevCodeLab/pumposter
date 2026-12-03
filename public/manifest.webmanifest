@@ -1,7 +1,7 @@
 {
-  "name": "pumposter-app",
-  "short_name": "pumposter-app",
-  "description": "Find common wallets across 2+ smart contracts on BSC & Robinhood Chain.",
+  "name": "pumposter — Common Wallet Finder",
+  "short_name": "pumposter",
+  "description": "Find common wallets across 2+ meme coins on BSC and Robinhood Chain, including exited holders, early <100K MC buyers, and exact Net PnL.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -9,10 +9,22 @@
   "theme_color": "#141418",
   "icons": [
     {
-      "src": "/assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

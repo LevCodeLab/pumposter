@@ -7,10 +7,109 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="pumposter" />
+  <title>pumposter — Free Common Wallet Finder for BSC &amp; Robinhood Chain Meme Coins</title>
+  <meta name="description" content="Find common wallets across 2+ meme coins on BSC (BNB Chain) and Robinhood Chain. Spots exited traders, early buyers under 100K market cap, exact Net PnL, and GMGN links for $0." />
+  <meta name="keywords" content="common wallet finder, bsc wallet tracker, robinhood chain wallet tracker, meme coin insider finder, find wallets that bought two coins, early buyer under 100k mcap, exited wallet tracker, crypto pnl tracker, bnb chain token overlap, free onchain wallet scanner" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <link rel="canonical" href="https://pumposter.pages.dev/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="pumposter" />
+  <meta property="og:title" content="pumposter — Free Common Wallet &amp; Insider Radar" />
+  <meta property="og:description" content="Paste 2+ token contracts on BSC or Robinhood Chain to find every common wallet (even exited), filter &lt;100K MC early entries, and inspect exact Net PnL for $0." />
+  <meta property="og:url" content="https://pumposter.pages.dev/" />
+  <meta property="og:image" content="https://pumposter.pages.dev/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="pumposter — Common Wallet &amp; Insider Radar" />
+  <meta name="twitter:description" content="Find common wallets across 2+ meme coins on BSC &amp; Robinhood Chain, including exited holders and &lt;100K MCap early buyers." />
+  <meta name="twitter:image" content="https://pumposter.pages.dev/assets/og-image.png" />
+
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/assets/icon.svg" />
-  <title>pumposter</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "pumposter",
+        "url": "https://pumposter.pages.dev/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web, iOS, Android",
+        "description": "Free browser-direct common wallet finder for BSC (BNB Chain) and Robinhood Chain meme coins. Finds shared traders including exited wallets, filters early entries under 100K market cap, and calculates exact Net PnL.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to find common wallets between two meme coins",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Paste 2 or more token contracts",
+            "text": "Enter 2 to 4 smart contract addresses on BSC (BNB Chain) or Robinhood Chain."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Run SCAN",
+            "text": "Tap SCAN to auto-detect the chain and intersect every real EOA wallet that bought or sold all contracts, including exited wallets."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Filter by <100K MC and inspect Net PnL",
+            "text": "Use the <100K MC filter and TABLE view to spot early buyers, or tap any wallet to see exact Net PnL, hold time, execution MCap, and GMGN links."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I find common wallets that bought two meme coins?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Paste 2 to 4 token contract addresses into pumposter and tap SCAN. It automatically detects BSC, Robinhood Chain, Base, Ethereum, or Arbitrum and returns all shared EOA wallets."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does pumposter show wallets that already sold and exited?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Unlike basic holder lists that only check current balances, pumposter scans on-chain Transfer logs so traders who sold 100% and exited still appear, tagged as EXITED."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I filter for early buyers under $100K market cap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "After scanning, tap the <100K (or <50K / <500K) button under ENTRY MC to check each wallet's first buy receipt and hide late high-market-cap buyers."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is pumposter free and does it need an API key?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "pumposter is 100% free ($0) and needs no API key or login. It runs directly from your browser using public RPCs and supports iPhone, Android, and desktop PWA install."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -1140,6 +1239,16 @@
       </div>
       <div class="inspector-card" id="inspectorCard"></div>
     </section>
+
+    <!-- Collapsible SEO Guide & FAQ (keeps UI clean while giving Google rich beginner text) -->
+    <details style="border:1.5px solid var(--border);border-radius:14px;background:var(--card);padding:8px 12px;font-size:11px;color:var(--ink-soft);">
+      <summary style="cursor:pointer;font-weight:700;color:var(--ink);">How to find common meme coin wallets &amp; FAQ</summary>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;line-height:1.45;">
+        <p style="margin:0;"><strong>Find shared buyers &amp; exited traders:</strong> Paste 2–4 token contract addresses on <strong>BSC (BNB Chain)</strong> or <strong>Robinhood Chain</strong> and tap <strong>SCAN</strong>. pumposter checks on-chain Transfer logs so even wallets that sold 100% (EXITED) are caught.</p>
+        <p style="margin:0;"><strong>Filter early &lt;100K MC insiders:</strong> Tap <strong>&lt;50K</strong>, <strong>&lt;100K</strong>, or <strong>&lt;500K</strong> under ENTRY MC and switch to <strong>TABLE</strong> to compare entry market cap side by side.</p>
+        <p style="margin:0;"><strong>Exact Net PnL &amp; GMGN:</strong> Tap any wallet to see entry time, exit time, hold duration, realized/unrealized Net PnL, per-tx market cap, and direct links to GMGN and BscScan / Blockscout.</p>
+      </div>
+    </details>
   </main>
 
   <!-- Auto Day/Night theme + instant marquee render at 0ms -->
@@ -1178,9 +1287,9 @@
   </script>
 
   <script type="module">
-    import { findCommonWallets } from "/lib/engine.js?v=10";
-    import { computeExactWalletPnl, computeEntryMcaps } from "/lib/pnl.js?v=10";
-    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=10";
+    import { findCommonWallets } from "/lib/engine.js?v=12";
+    import { computeExactWalletPnl, computeEntryMcaps } from "/lib/pnl.js?v=12";
+    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=12";
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").then((reg) => reg.update()).catch(() => {});

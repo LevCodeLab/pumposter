@@ -1,9 +1,11 @@
-const CACHE_NAME = "pumposter-v11";
+const CACHE_NAME = "pumposter-v12";
 const STATIC_ASSETS = [
   "/manifest.webmanifest",
   "/assets/girl.png",
   "/assets/rival.png",
-  "/assets/icon.svg",
+  "/assets/icon-192.png",
+  "/assets/icon-512.png",
+  "/assets/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {
