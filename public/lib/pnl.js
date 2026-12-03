@@ -170,6 +170,10 @@ async function runBatchChunked(chain, calls) {
  * Lazily compute exact Realized, Unrealized & Net PnL + per-transaction feed with MCap.
  */
 export async function computeExactWalletPnl({ chainKey, headBlock, wallet, contracts }) {
+  if (chainKey === "solana" && wallet?.solanaExactPnl) {
+    return wallet.solanaExactPnl;
+  }
+
   const contractsKey = contracts.map((c) => c.address).sort().join(",");
   const cacheKey = `${chainKey}:${wallet.address}:${contractsKey}`;
   if (walletPnlCache.has(cacheKey)) {
@@ -389,6 +393,16 @@ const entryMcapCache = new Map(); // `${chainKey}:${txHash}:${tokenAddr}` -> { e
  * Runs in parallel 3-item batches (~400-800ms for 40 wallets) and caches per tx+token.
  */
 export async function computeEntryMcaps({ chainKey, wallets, contracts }) {
+  if (chainKey === "solana") {
+    const out = new Map();
+    for (const w of wallets) {
+      if (w.solanaEntryInfo) {
+        out.set(w.address, w.solanaEntryInfo);
+      }
+    }
+    return out;
+  }
+
   const chain = CHAINS[chainKey];
   if (!chain) throw new Error(`Unsupported chain: ${chainKey}`);
 
@@ -484,6 +498,8 @@ export async function computeEntryMcaps({ chainKey, wallets, contracts }) {
     const perCoin = {};
     let maxEntryMcap = 0;
     let hasAllEntries = true;
+    let buyUsdSum = 0;
+    let buyUsdCount = 0;
     for (const c of contracts) {
       const st = w.perContract[c.address];
       const h = st?.firstInTxHash || st?.txHashes?.[0];
@@ -491,12 +507,17 @@ export async function computeEntryMcaps({ chainKey, wallets, contracts }) {
       if (hit && hit.entryMcapUsd > 0 && !hit.isFeeSlice) {
         perCoin[c.address] = hit;
         if (hit.entryMcapUsd > maxEntryMcap) maxEntryMcap = hit.entryMcapUsd;
+        if (hit.entryUsd > 0) {
+          buyUsdSum += hit.entryUsd;
+          buyUsdCount += 1;
+        }
       } else {
         hasAllEntries = false;
         if (hit) perCoin[c.address] = hit;
       }
     }
-    out.set(w.address, { perCoin, maxEntryMcap, hasAllEntries });
+    const avgBuyUsd = buyUsdCount > 0 ? buyUsdSum / buyUsdCount : 0;
+    out.set(w.address, { perCoin, maxEntryMcap, hasAllEntries, avgBuyUsd });
   }
   return out;
 }

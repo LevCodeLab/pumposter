@@ -2,6 +2,7 @@ import { CHAINS, DEAD_ADDRESSES } from "./chains.js";
 import { detectAndVerifyContracts } from "./detector.js";
 import { fetchTransferLogs } from "./logFetcher.js";
 import { RpcStats, classifyAddressesBatch, rpcSingle } from "./rpc.js";
+import { findCommonWalletsSolana } from "./solana.js";
 
 /**
  * Hot in-memory cache of FULL (unfiltered) token participant indexes.
@@ -174,13 +175,7 @@ export async function findCommonWallets({
   const detectMs = Math.round((performance.now() - tDetect0) * 100) / 100;
 
   if (detection.ecosystem === "solana") {
-    return {
-      ok: false,
-      ecosystem: "solana",
-      contracts: detection.contracts,
-      error: detection.unsupportedReason,
-      timingMs: { detectMs, totalMs: Math.round((performance.now() - tStart) * 100) / 100 },
-    };
+    return findCommonWalletsSolana({ contracts, stats });
   }
 
   const chain = CHAINS[detection.chain];

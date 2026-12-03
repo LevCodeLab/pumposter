@@ -104,6 +104,18 @@ export const CHAINS = {
       "https://arb1.arbitrum.io/rpc",
     ].filter(Boolean),
   },
+  solana: {
+    key: "solana",
+    name: "Solana",
+    chainId: "SOL",
+    dexscreenerId: "solana",
+    geckoSlug: "solana",
+    avgBlockTimeSec: 0.4,
+    rpcs: [
+      ENV.SOL_RPC_URL,
+      "https://solana-rpc.publicnode.com",
+    ].filter(Boolean),
+  },
 };
 
 export const EVM_CANDIDATE_ORDER = ["bsc", "robinhood", "base", "ethereum", "arbitrum"];
@@ -117,6 +129,7 @@ export function resolveChainKey(input) {
   if (s === "8453" || s === "base") return "base";
   if (s === "1" || s === "eth" || s === "ethereum") return "ethereum";
   if (s === "42161" || s === "arb" || s === "arbitrum") return "arbitrum";
+  if (s === "sol" || s === "solana") return "solana";
   return CHAINS[s] ? s : null;
 }
 

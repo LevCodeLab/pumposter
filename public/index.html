@@ -1185,6 +1185,7 @@
               <button type="button" class="btn-mono active" data-chain="">AUTO</button>
               <button type="button" class="btn-mono" data-chain="bsc">BSC</button>
               <button type="button" class="btn-mono" data-chain="robinhood">HOOD</button>
+              <button type="button" class="btn-mono" data-chain="solana">SOL</button>
             </div>
           </div>
         </div>
@@ -1220,6 +1221,13 @@
           <button type="button" class="btn-mono" data-mc="50000">&lt;50K</button>
           <button type="button" class="btn-mono" data-mc="100000">&lt;100K</button>
           <button type="button" class="btn-mono" data-mc="500000">&lt;500K</button>
+        </div>
+        <div class="mcap-pills">
+          <span style="font-size:10px;font-weight:700;color:var(--ink-soft);">BUY SIZE:</span>
+          <button type="button" class="btn-mono active" data-size="0">ALL</button>
+          <button type="button" class="btn-mono" data-size="50">$50+</button>
+          <button type="button" class="btn-mono" data-size="250">$250+</button>
+          <button type="button" class="btn-mono" data-size="1000">$1K+</button>
         </div>
         <div class="mcap-pills">
           <button type="button" class="btn-mono active" data-view="list">LIST</button>
@@ -1287,9 +1295,9 @@
   </script>
 
   <script type="module">
-    import { findCommonWallets } from "/lib/engine.js?v=12";
-    import { computeExactWalletPnl, computeEntryMcaps } from "/lib/pnl.js?v=12";
-    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=12";
+    import { findCommonWallets } from "/lib/engine.js?v=13";
+    import { computeExactWalletPnl, computeEntryMcaps } from "/lib/pnl.js?v=13";
+    import { findMoreCommonCoins } from "/lib/moreCoins.js?v=13";
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").then((reg) => reg.update()).catch(() => {});
@@ -1313,6 +1321,7 @@
     let selectedChain = "";
     let walletFilter = "all"; // all | holder | exited
     let maxEntryMcap = 0; // 0 = all, or 50000 / 100000 / 500000
+    let minBuyUsd = 0; // 0 = all, or 50 / 250 / 1000
     let viewMode = "list"; // list | table
     let entryMcapMap = null;
     let selectedAddr = null;
@@ -1364,6 +1373,7 @@
     }
 
     function getGmgnChain(chainKey) {
+      if (chainKey === "solana") return "sol";
       if (chainKey === "bsc") return "bsc";
       if (chainKey === "robinhood") return "robinhood";
       if (chainKey === "base") return "base";
@@ -1372,6 +1382,7 @@
     }
 
     function getTxExplorerBase(chainKey) {
+      if (chainKey === "solana") return "https://gmgn.ai/sol/tx/";
       if (chainKey === "bsc") return "https://bscscan.com/tx/";
       if (chainKey === "robinhood") return "https://robinhoodchain.blockscout.com/tx/";
       if (chainKey === "base") return "https://basescan.org/tx/";
@@ -1380,6 +1391,7 @@
     }
 
     function getExplorerBase(chainKey) {
+      if (chainKey === "solana") return "https://gmgn.ai/sol/address/";
       if (chainKey === "bsc") return "https://bscscan.com/address/";
       if (chainKey === "robinhood") return "https://robinhoodchain.blockscout.com/address/";
       if (chainKey === "base") return "https://basescan.org/address/";
@@ -1647,13 +1659,21 @@
     function getFilteredWallets() {
       if (!lastResult) return [];
       return lastResult.commonWallets.filter((w) => {
+        const info = entryMcapMap ? entryMcapMap.get(w.address) : null;
+        const avgBuy = w.avgBuyUsd > 0 ? w.avgBuyUsd : info?.avgBuyUsd || 0;
+
+        // Global rule across all chains (hidden from UI): skip avg buy under $5
+        if (avgBuy > 0 && avgBuy < 5) return false;
+
         if (walletFilter === "exited" && w.statusAcrossAll !== "EXITED_ALL") return false;
         if (walletFilter === "holder" && w.statusAcrossAll === "EXITED_ALL") return false;
         if (maxEntryMcap > 0 && entryMcapMap) {
-          const info = entryMcapMap.get(w.address);
           if (!info || !info.hasAllEntries || info.maxEntryMcap <= 0 || info.maxEntryMcap > maxEntryMcap) {
             return false;
           }
+        }
+        if (minBuyUsd > 0 && (entryMcapMap || w.avgBuyUsd !== undefined)) {
+          if (!avgBuy || avgBuy < minBuyUsd) return false;
         }
         return true;
       });
@@ -1821,9 +1841,7 @@
       entryMcapMap = null;
       selectedAddr = null;
       renderAddressList();
-      if (maxEntryMcap > 0 || viewMode === "table") {
-        ensureEntryMcapsLoaded();
-      }
+      ensureEntryMcapsLoaded();
     }
 
     function getContractsFromInputs() {
@@ -1886,6 +1904,19 @@
         btn.classList.add("active");
         maxEntryMcap = Number(btn.dataset.mc || 0);
         if (maxEntryMcap > 0 && lastResult && !entryMcapMap) {
+          await ensureEntryMcapsLoaded();
+        } else {
+          renderAddressList();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-size]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        document.querySelectorAll("[data-size]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        minBuyUsd = Number(btn.dataset.size || 0);
+        if (minBuyUsd > 0 && lastResult && !entryMcapMap) {
           await ensureEntryMcapsLoaded();
         } else {
           renderAddressList();
