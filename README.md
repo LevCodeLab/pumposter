@@ -1,8 +1,21 @@
 # pumposter
 
-find common wallets across 2 or more meme coins on bsc (bnb chain) and robinhood chain, even if they already sold everything and exited.
+> *because manually cross-checking 47 tabs on BSCScan, Robinhood Chain, and Solscan at 3 AM is a cry for help.*
 
-live app: [https://pumposter.pages.dev](https://pumposter.pages.dev)
+**pumposter** is a free, zero-API-key **common wallet finder & meme coin insider tracker** for **Solana (`SOL`)**, **BSC (`BNB Chain`)**, and **Robinhood Chain (`HOOD`)** (plus Base, Ethereum, and Arbitrum). Paste 2 to 4 token contracts and instantly see every wallet that traded all of them—even the ones that already dumped and exited—filtered by **entry market cap (`<50K`, `<100K`, `<500K`)** and **buy size (`$50+`, `$250+`, `$1K+`)**.
+
+Everything runs straight from your browser for **$0**. No login, no paid RPC keys, no rate-limit tears, and no "upgrade to Pro to see wallet #2" paywall.
+
+- **Live PWA:** [https://pumposter.pages.dev](https://pumposter.pages.dev) (install to iPhone/Android Home Screen — pull down anywhere at the top for a haptic hard refresh)
+- **Worker Mirror:** [https://pumposter-app.hello-maturevats.workers.dev](https://pumposter-app.hello-maturevats.workers.dev)
+
+---
+
+## why this exists (the 3 AM story)
+
+Someone in the group chat drops: *"bro check if the same cabals aped both coins under 100K MC."*
+
+Standard bubble-map tools only show current holders (useless once insiders sell). Block explorers make you export CSVs like an accountant in 2009. So we built a monochrome pocket radar that finds **current holders + exited wallets + exact Net PnL + entry MCap** in seconds, with two tiny wizards throwing spells while it scans.
 
 ---
 
@@ -18,48 +31,54 @@ live app: [https://pumposter.pages.dev](https://pumposter.pages.dev)
 
 ---
 
-## detailed breakdown
+## what it actually does
 
-### 1. common wallet finder (including exited wallets)
-paste 2 to 4 smart contracts. pumposter detects the real chain (bsc, robinhood chain, base, ethereum, arbitrum), checks contract bytecode on chain, and intersects every real `EOA` wallet that traded all of them. routers, pools, and smart contract bots are filtered out automatically.
+### 1. common wallet finder across Solana, BSC & Robinhood Chain
+Paste **2 to 4 contracts** (or tap `DEMO` on `BSC`, `HOOD`, or `SOL` to try it immediately).
+- **Auto-detects the chain in the background** (`0x...` EVM or Base58 Solana mints), or tap `BSC` / `HOOD` / `SOL` to lock a chain.
+- **Filters out routers, pools, and smart-contract noise** on EVM via batched bytecode checks, so you only see real wallets.
+- **Catches exited traders**, not just people still holding the bag.
 
-### 2. early entry mcap filter (`ALL | <50K | <100K | <500K`)
-filter out late high market cap buyers. when you pick `<50K`, `<100K`, or `<500K`, pumposter checks each wallet's earliest buy receipt on every coin and keeps only wallets that entered all coins below that market cap.
+### 2. Solana (`SOL`) with zero API keys
+Most Solana tools beg for a Helius/Birdeye key before showing anything. `pumposter` runs Solana **keyless** out of the box:
+- **1-call multi-pool discovery:** Grabs pools, live price, and market cap across Pump.fun, PumpSwap, Raydium, and Meteora.
+- **Parallel pool trades:** Pulls recent buys/sells with exact USD size, entry MCap, timestamps, and signatures.
+- **Pure-JS ATA math + `getMultipleAccounts`:** Derives Associated Token Accounts locally in the browser in `<1ms` (using WebCrypto `SHA-256` + Ed25519 curve math) and checks up to 100 live balances in **1 RPC call** with `dataSlice(64, 8)`—no `429` spam.
 
-### 3. side by side `TABLE` view
-switch between `LIST` and `TABLE` to compare coins side by side on mobile. the wallet column stays pinned on the left while each coin column shows entry market cap, transfer counts, and holding or exited status.
+### 3. filter by entry market cap (`<50K | <100K | <500K`) & buy size (`$50+ | $250+ | $1K+`)
+- **Entry MCap (`ENTRY MC`):** Checks each wallet's earliest buy per coin and hides latecomers who aped after the pump.
+- **Buy Size (`BUY SIZE`):** Filter out tiny pocket-change entries and focus on real size (`$50+`, `$250+`, `$1K+`).
 
-### 4. exact net pnl, hold time & tx feed
-tap any wallet in `all address` or the table to load its exact on chain stats:
-* **enter time & exit time** from real block timestamps
-* **hold time** across the position
-* **net pnl (`$` and `%`)** computed from paired stablecoins (`USDT`, `USDC`, `BUSD`, `USD1`) and wrapped native (`WBNB`, `WETH`, or native `tx.value`) inside each transaction receipt
-* **fee slice detection**: tiny tax or referral cuts are tagged as `FEE` instead of being counted as full buys
-* **tx feed**: every `BUY`, `SELL`, `FEE`, or `XFER` with total `$`, market cap at that block, age, and direct links to `GMGN` and block explorers
+### 4. side-by-side `TABLE` view
+Compare every coin column side by side on mobile or desktop. The wallet column stays pinned on the left while each token column shows **entry market cap**, **buy/sell counts**, and **`HOLD` / `EXIT`** status.
 
-### 5. find more common coin
-one tap checks what other low cap coins those same common wallets also bought:
-* **bsc**: pulls active low cap pools from geckoterminal and packs 10 token addresses per `eth_getLogs` call
-* **robinhood chain**: scans all tokens on chain with wildcard `topic` filtering
+### 5. exact Net PnL, hold time & GMGN direct links
+Tap any wallet in `all address` or the table to inspect:
+- **Enter time, exit time & hold duration**
+- **Exact Net PnL (`$` and `%`)** computed from paired stablecoins (`USDT`, `USDC`, `BUSD`, `USD1`) and wrapped native (`WBNB`, `WETH`, `SOL`)
+- **`FEE` slice tagging:** Tax/referral scraps don't masquerade as real entries
+- **Clickable tx feed + `GMGN ↗`:** Every wallet, coin, and transaction jumps straight to `gmgn.ai` (`bsc`, `robinhood`, `sol`) or the block explorer.
 
-### 6. auto day & night mode + witch duel pwa
-switches between paper white (day) and dark obsidian (night) based on your local clock, and plays a monochrome magic duel animation while scanning. tap `pumposter` in the top left anytime to toggle day and night manually.
+### 6. find more common coins
+Already found a juicy overlap? Tap **Find More Common Coin** to see what *other* low-cap coins those exact same wallets are buying right now.
+
+### 7. mobile PWA + iPhone Taptic refresh + auto day/night
+Install to your Home Screen for full-screen mode. Pull down from the top of the page for a **hard cache-busting refresh** (with native **iPhone Safari Taptic Engine haptic feedback** and Android vibration). Auto-switches between paper-white day mode and obsidian night mode, or tap `pumposter` in the top-left to flip manually.
 
 ---
 
-## how it runs fast for $0
+## how it runs at $0 without dying to rate limits
 
-* **browser direct mode**: all rpc and dex calls run straight from your own browser ip, avoiding shared server rate limits and api keys
-* **smallest coin first**: scans the newer or smaller token first, then filters the next token on the rpc node side with `topic` matching
-* **skip dead history**: estimates launch block from pair creation time so it never scans millions of empty blocks
-* **lazy receipt math**: only fetches receipts when you tap a wallet or an entry mcap filter
-* **session cache**: repeat searches in the same session finish in under a millisecond
+- **Browser-direct architecture:** RPC and DEX calls fire from your own browser IP instead of a shared server bottleneck.
+- **Smallest-coin-first cascade:** Scans the smaller/newer token first, then filters subsequent tokens on the node side.
+- **Zero-copy binary slicing on Solana:** Uses `dataSlice` + `Uint8Array` decoding instead of bloated `jsonParsed` payloads.
+- **Lazy receipt math & hot cache:** Only pulls EVM transaction receipts when needed, and caches repeat scans in memory for `<1ms` re-intersections.
 
 ---
 
 ## run locally
 
-requires node 20 or newer. zero npm dependencies needed.
+Requires Node.js 20+. Zero external npm runtime dependencies.
 
 ```bash
 git clone https://github.com/LevCodeLab/pumposter.git
@@ -67,21 +86,23 @@ cd pumposter
 npm start
 ```
 
-open `http://127.0.0.1:8787` in your browser.
+Open `http://127.0.0.1:8787` in your browser.
 
-run live integration tests:
+Run integration tests:
 
 ```bash
 npm test
 ```
 
-## deploy to cloudflare pages
+## deploy to cloudflare pages & workers
 
 ```bash
 wrangler pages deploy public --project-name=pumposter --branch=main
+wrangler deploy
 ```
 
 ## links
 
-* live app: [https://pumposter.pages.dev](https://pumposter.pages.dev)
-* github: [https://github.com/LevCodeLab/pumposter](https://github.com/LevCodeLab/pumposter)
+- **Live App (Pages):** [https://pumposter.pages.dev](https://pumposter.pages.dev)
+- **Worker Mirror:** [https://pumposter-app.hello-maturevats.workers.dev](https://pumposter-app.hello-maturevats.workers.dev)
+- **GitHub:** [https://github.com/LevCodeLab/pumposter](https://github.com/LevCodeLab/pumposter)
