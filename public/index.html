@@ -1874,10 +1874,26 @@
       row.querySelector("input").focus();
     });
 
+    const DEMO_PAIRS = {
+      bsc: [
+        "0x5dca35e149721d7fa598fdb6f239f5e3e4227777",
+        "0xfe189e97832da1573e4e4ff034f4ffc3a15c7777",
+      ],
+      robinhood: [
+        "0x29928df6e80778ed9c48e8c3e6513ecd83237777",
+        "0x297e9db861b223de63805821e03f3e69a4aeb554",
+      ],
+      solana: [
+        "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+        "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      ],
+    };
+
     demoBtn.addEventListener("click", () => {
+      const pair = DEMO_PAIRS[selectedChain] || DEMO_PAIRS.bsc;
       const inputs = inputsStack.querySelectorAll(".ca-input");
-      if (inputs[0]) inputs[0].value = "0x5dca35e149721d7fa598fdb6f239f5e3e4227777";
-      if (inputs[1]) inputs[1].value = "0xfe189e97832da1573e4e4ff034f4ffc3a15c7777";
+      if (inputs[0]) inputs[0].value = pair[0];
+      if (inputs[1]) inputs[1].value = pair[1];
     });
 
     tradesToggle.addEventListener("click", () => {
