@@ -1182,7 +1182,6 @@
               <button type="button" class="btn-mono" style="height:24px;padding:0 8px;font-size:10px;" id="tradesToggle">OFF</button>
             </div>
             <div class="chain-row">
-              <button type="button" class="btn-mono active" data-chain="">AUTO</button>
               <button type="button" class="btn-mono" data-chain="bsc">BSC</button>
               <button type="button" class="btn-mono" data-chain="robinhood">HOOD</button>
               <button type="button" class="btn-mono" data-chain="solana">SOL</button>
@@ -1947,10 +1946,16 @@
 
     document.querySelectorAll("[data-chain]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const wasActive = btn.classList.contains("active");
         document.querySelectorAll("[data-chain]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedChain = btn.dataset.chain || "";
-        document.getElementById("speedBadge").textContent = selectedChain ? selectedChain.toUpperCase() : "AUTO";
+        if (wasActive) {
+          selectedChain = "";
+          document.getElementById("speedBadge").textContent = "AUTO";
+        } else {
+          btn.classList.add("active");
+          selectedChain = btn.dataset.chain || "";
+          document.getElementById("speedBadge").textContent = selectedChain ? selectedChain.toUpperCase() : "AUTO";
+        }
       });
     });
 
