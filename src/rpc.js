@@ -18,7 +18,7 @@ export class RpcStats {
   }
 }
 
-export async function rpcBatch(rpcs, calls, { timeoutMs = 8000, stats, startOffset = 0 } = {}) {
+export async function rpcBatch(rpcs, calls, { timeoutMs = 15000, stats, startOffset = 0 } = {}) {
   if (!calls.length) return [];
   const isSingle = calls.length === 1;
   const payload = isSingle
